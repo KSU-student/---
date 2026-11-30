@@ -1,1 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>لوحة التحكم — وحدة الإرشاد الأكاديمي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1A0E20;
+      --purple-deep: #6B377B;
+      --purple-mid: #88619F;
+      --lavender-soft: #F2E7FE;
+      --cream: #F9F9F3;
+      --card-glass: rgba(45, 23, 56, 0.78);
+      --border-glass: rgba(242, 231, 254, 0.22);
+    }
 
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(136, 97, 159, 0.35) 0%, transparent 70%),
+        linear-gradient(180deg, #1A0E20 0%, #24132C 55%, #160B1B 100%);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.85rem clamp(1rem, 4vw, 2rem);
+      background: rgba(26, 14, 32, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--lavender-soft);
+    }
+
+    .top-link-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 231, 254, 0.35);
+      background: rgba(136, 97, 159, 0.22);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(100%, 62rem);
+      margin: 1.5rem auto 0;
+      padding: 0 clamp(1rem, 4vw, 1.8rem);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 0.65rem 1.15rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-glass);
+      background: rgba(242, 231, 254, 0.06);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #88619F, #6B377B);
+      border-color: var(--lavender-soft);
+      color: #fff;
+    }
+
+    .panel {
+      background: var(--card-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: 1.25rem;
+      padding: 1.35rem 1.25rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--lavender-soft);
+    }
+
+    .field { margin-bottom: 0.85rem; }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--lavender-soft);
+    }
+
+    input[type="text"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--border-glass);
+      background: rgba(18, 9, 24, 0.9);
+      color: #fff;
+      font-family: inherit;
+      font-size: max(15px, 0.9rem);
+      outline: none;
+    }
+
+    textarea { min-height: 5.5rem; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--lavender-soft); }
+
+    .btn-save {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 0.85rem;
+      background: linear-gradient(135deg, #88619F, #6B377B);
+      border-bottom: 3px solid var(--lavender-soft);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+    }
+
+    .row-card {
+      background: rgba(22, 11, 28, 0.78);
+      border: 1px solid rgba(242, 231, 254, 0.18);
+      border-radius: 1rem;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .badge-open { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge-ended { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .mini-btn {
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(242, 231, 254, 0.28);
+      background: rgba(136, 97, 159, 0.22);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-btn.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(20px);
+      background: #1A0F20;
+      color: #fff;
+      border: 1.5px solid var(--lavender-soft);
+      padding: 0.65rem 1.1rem;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <header class="topbar">
+    <span class="brand-title">⚙️ لوحة التحكم — وحدة الإرشاد الأكاديمي</span>
+    <a class="top-link-btn" href="https://ksu-student.github.io/" target="_blank" rel="noopener">↗ فتح صفحة النادي</a>
+  </header>
+
+  <main class="container">
+    <div class="tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="tabItems" onclick="switchTab('tabItems', this)">الفعاليات والورش والبرامج</button>
+      <button type="button" class="tab-btn" data-tab="tabMadar" onclick="switchTab('tabMadar', this)">مجلة مدار (PDF)</button>
+      <button type="button" class="tab-btn" data-tab="tabHonor" onclick="switchTab('tabHonor', this)">التميز الشهري</button>
+      <button type="button" class="tab-btn" data-tab="tabMembership" onclick="switchTab('tabMembership', this)">شيت العضوية</button>
+    </div>
+
+    <!-- 1. إدارة الفعاليات والورش والبرامج وتوليد رابط النشر لكل عنصر -->
+    <section id="tabItems" class="panel">
+      <h2>إضافة فعالية / ورشة / برنامج وتوليد رابط النشر</h2>
+      <form onsubmit="addPortalItem(event)">
+        <div class="field">
+          <label>القسم:</label>
+          <select id="itemCategory" required>
+            <option value="events">فعالياتنا</option>
+            <option value="workshops">ورشنا</option>
+            <option value="programs">برامجنا وأنشطتنا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>اسم الفعالية / الورشة / البرنامج:</label>
+          <input type="text" id="itemTitle" required placeholder="مثال: ورشة صياغة العقود التجارية">
+        </div>
+        <div class="field">
+          <label>الوصف المختصر:</label>
+          <textarea id="itemDesc" required placeholder="اكتبي نبذة واضحة عن الفعالية أو الورشة..."></textarea>
+        </div>
+        <div class="field">
+          <label>الحالة:</label>
+          <select id="itemStatus">
+            <option value="open">متاحة للتسجيل</option>
+            <option value="ended">منتهية</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-save">➕ إضافة وتوليد رابط النشر</button>
+      </form>
+
+      <div class="items-list" id="adminItemsList"></div>
+    </section>
+
+    <!-- 2. إدارة مجلة مدار الأسبوعية وإرسال نسخة PDF للمشتركات -->
+    <section id="tabMadar" class="panel hidden">
+      <h2>إدارة مجلة مدار الأسبوعية وإرسال PDF للمشتركات</h2>
+      <form onsubmit="saveMadarIssue(event)">
+        <div class="field">
+          <label>عنوان العدد الأسبوعي:</label>
+          <input type="text" id="madarTitleInput" required placeholder="مثال: مجلة مدار — العدد الرابع">
+        </div>
+        <div class="field">
+          <label>رابط ملف المجلة (PDF):</label>
+          <input type="url" id="madarPdfInput" placeholder="https://drive.google.com/...">
+        </div>
+        <div class="field">
+          <label>عنوان المقال الرئيسي:</label>
+          <input type="text" id="madarArticleTitleInput" required placeholder="عنوان المقال القانوني أو الإرشادي">
+        </div>
+        <div class="field">
+          <label>نص المقال:</label>
+          <textarea id="madarArticleBodyInput" required placeholder="اكتبي نص المقال أو ملخص العدد..."></textarea>
+        </div>
+        <button type="submit" class="btn-save">💾 حفظ العدد وإرسال PDF للإيميلات المشتركة</button>
+      </form>
+    </section>
+
+    <!-- 3. إدارة التميز الشهري (القادة والأعضاء واللجنة المتميزة) -->
+    <section id="tabHonor" class="panel hidden">
+      <h2>تحديث التميز الشهري (القادة والأعضاء واللجنة المتميزة)</h2>
+      <form onsubmit="saveHonorBoard(event)">
+        <div class="field">
+          <label>اسم الشهر / الفترة:</label>
+          <input type="text" id="honorMonthInput" required placeholder="مثال: نوفمبر 2026م — ربيع الآخر 1448هـ">
+        </div>
+        <div class="field">
+          <label>القادة المتميزون (كل سطر يمثل قائدة/لجنة):</label>
+          <textarea id="honorLeadersInput" required></textarea>
+        </div>
+        <div class="field">
+          <label>الأعضاء المتميزون (كل سطر يمثل لجنة وأسماء أعضائها):</label>
+          <textarea id="honorMembersInput" required></textarea>
+        </div>
+        <div class="field">
+          <label>اللجنة المتميزة:</label>
+          <input type="text" id="honorCommitteeInput" required placeholder="مثال: لجنة المحتوى والتصميم">
+        </div>
+        <button type="submit" class="btn-save">🏆 حفظ التميز الشهري</button>
+      </form>
+    </section>
+
+    <!-- 4. إعدادات قوقل شيت للعضوية -->
+    <section id="tabMembership" class="panel hidden">
+      <h2>ربط جدول قوقل شيت الخاص بتسجيل العضوية</h2>
+      <form onsubmit="saveMembershipSettings(event)">
+        <div class="field">
+          <label>رابط قوقل شيت (Google Sheet URL) لاستقبال طلبات العضوية:</label>
+          <input type="url" id="membershipSheetInput" placeholder="https://docs.google.com/spreadsheets/d/...">
+        </div>
+        <button type="submit" class="btn-save">🔗 حفظ رابط شيت العضوية</button>
+      </form>
+    </section>
+  </main>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKLeoxfd80jCvmzyDWhnMPUwRiebDXmEoGALH5Vq31DQRrLFRAADzt7AwMDOUEEdMj/exec";
+  const MAIN_SITE_URL = "https://ksu-student.github.io/";
+
+  let stateData = {
+    items: { events: [], workshops: [], madar: [], programs: [] },
+    madar: { issueTitle: "", issueSub: "", pdfUrl: "", articles: [] },
+    honor: { month: "", leaders: [], members: [], committee: "" },
+    membershipSheetUrl: ""
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function switchTab(tabId, btn) {
+    ['tabItems', 'tabMadar', 'tabHonor', 'tabMembership'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function slugify(str) {
+    return str.trim().toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\u0621-\u064Aa-z0-9-]/g, '') || ('item-' + Date.now());
+  }
+
+  async function syncToServer(action, payload) {
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action }, payload))
+      });
+    } catch (e) {}
+  }
+
+  function renderAdminItems() {
+    const container = document.getElementById('adminItemsList');
+    const cats = [
+      { key: 'events', label: 'فعالياتنا' },
+      { key: 'workshops', label: 'ورشنا' },
+      { key: 'programs', label: 'برامجنا وأنشطتنا' }
+    ];
+
+    let html = '';
+    cats.forEach(cat => {
+      const arr = stateData.items[cat.key] || [];
+      arr.forEach(item => {
+        if (item.type === 'riddle') return;
+        const shareLink = `${MAIN_SITE_URL}?item=${encodeURIComponent(item.id)}`;
+        const isOpen = item.status === 'open';
+        html += `
+          <div class="row-card">
+            <div class="row-top">
+              <div>
+                <span class="badge ${isOpen ? 'badge-open' : 'badge-ended'}">${isOpen ? 'متاحة للتسجيل' : 'منتهية'}</span>
+                <strong style="margin-right:6px; font-size:0.95rem;">${esc(item.title)}</strong>
+                <span style="font-size:0.74rem; color:var(--lavender-soft);">(${cat.label})</span>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="mini-btn" onclick="copyShareLink('${esc(shareLink)}')">🔗 نسخ رابط النشر</button>
+                <button type="button" class="mini-btn" onclick="toggleItemStatus('${cat.key}', '${esc(item.id)}')">تغيير الحالة</button>
+                <button type="button" class="mini-btn danger" onclick="deleteItem('${cat.key}', '${esc(item.id)}')">حذف</button>
+              </div>
+            </div>
+            <div style="font-size:0.78rem; color:rgba(249,249,243,0.78);">الرابط: <span dir="ltr">${esc(shareLink)}</span></div>
+          </div>
+        `;
+      });
+    });
+
+    container.innerHTML = html || '<p style="font-size:0.84rem; color:rgba(249,249,243,0.65);">لا توجد عناصر مضافة بعد.</p>';
+  }
+
+  function copyShareLink(url) {
+    navigator.clipboard?.writeText(url).catch(() => {});
+    showToast('تم نسخ رابط النشر: ' + url);
+  }
+
+  async function addPortalItem(e) {
+    e.preventDefault();
+    const cat = document.getElementById('itemCategory').value;
+    const title = document.getElementById('itemTitle').value.trim();
+    const desc = document.getElementById('itemDesc').value.trim();
+    const status = document.getElementById('itemStatus').value;
+    const id = slugify(title) + '-' + String(Date.now()).slice(-4);
+
+    const newItem = { id, title, desc, status, type: 'reg' };
+    stateData.items[cat] = stateData.items[cat] || [];
+    stateData.items[cat].unshift(newItem);
+
+    renderAdminItems();
+    await syncToServer('savePortalItem', { category: cat, item: newItem });
+
+    const shareLink = `${MAIN_SITE_URL}?item=${encodeURIComponent(id)}`;
+    navigator.clipboard?.writeText(shareLink).catch(() => {});
+    showToast('تمت الإضافة ونسخ رابط النشر تلقائياً ✅');
+    e.target.reset();
+  }
+
+  async function toggleItemStatus(cat, id) {
+    const list = stateData.items[cat] || [];
+    const found = list.find(x => x.id === id);
+    if (!found) return;
+    found.status = (found.status === 'open') ? 'ended' : 'open';
+    renderAdminItems();
+    await syncToServer('updatePortalItemStatus', { category: cat, id, status: found.status });
+    showToast('تم تحديث الحالة ✅');
+  }
+
+  async function deleteItem(cat, id) {
+    stateData.items[cat] = (stateData.items[cat] || []).filter(x => x.id !== id);
+    renderAdminItems();
+    await syncToServer('deletePortalItem', { category: cat, id });
+    showToast('تم الحذف');
+  }
+
+  async function saveMadarIssue(e) {
+    e.preventDefault();
+    const payload = {
+      issueTitle: document.getElementById('madarTitleInput').value.trim(),
+      pdfUrl: document.getElementById('madarPdfInput').value.trim(),
+      articleTitle: document.getElementById('madarArticleTitleInput').value.trim(),
+      articleBody: document.getElementById('madarArticleBodyInput').value.trim(),
+      sendPdfToSubscribers: true
+    };
+    await syncToServer('publishMadarIssue', payload);
+    showToast('تم حفظ العدد وجدولة إرسال PDF للمشتركات ✅');
+    e.target.reset();
+  }
+
+  async function saveHonorBoard(e) {
+    e.preventDefault();
+    const payload = {
+      month: document.getElementById('honorMonthInput').value.trim(),
+      leaders: document.getElementById('honorLeadersInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+      members: document.getElementById('honorMembersInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+      committee: document.getElementById('honorCommitteeInput').value.trim()
+    };
+    await syncToServer('saveHonorBoard', payload);
+    showToast('تم حفظ التميز الشهري بنجاح 🏆');
+  }
+
+  async function saveMembershipSettings(e) {
+    e.preventDefault();
+    const sheetUrl = document.getElementById('membershipSheetInput').value.trim();
+    await syncToServer('saveMembershipSheet', { sheetUrl });
+    showToast('تم حفظ رابط شيت العضوية بنجاح ✅');
+  }
+
+  async function initAdmin() {
+    try {
+      const res = await fetch(SCRIPT_URL + '?action=portalConfig&t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json();
+      if (data && data.items) stateData.items = Object.assign({}, stateData.items, data.items);
+      if (data && data.membershipSheetUrl) {
+        document.getElementById('membershipSheetInput').value = data.membershipSheetUrl;
+      }
+    } catch (e) {}
+    renderAdminItems();
+  }
+
+  window.addEventListener('DOMContentLoaded', initAdmin);
+</script>
+</body>
+</html>
